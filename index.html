@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سامانه ثبت‌نام هیئت بسکتبال تربت حیدریه</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Tahoma, sans-serif; background: #0f0f0f; color: #ffffff; min-height: 100vh; padding: 20px 16px 80px 16px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .header { text-align: center; margin-bottom: 40px; padding-top: 20px; }
+    .header .ball { font-size: 48px; margin-bottom: 12px; }
+    .header h1 { font-size: 18px; color: #ff8c00; line-height: 1.5; }
+    .header p { font-size: 13px; color: #999; margin-top: 6px; }
+    .menu-btn { display: block; width: 100%; padding: 18px; margin-bottom: 14px; background: #1a1a1a; border: 1px solid #ff6b00; border-radius: 14px; color: #ffffff; font-size: 16px; font-weight: bold; text-align: center; cursor: pointer; }
+    .menu-btn:active { background: #ff6b00; color: #000; }
+    .floating-back-btn { position: fixed; bottom: 20px; right: 20px; z-index: 1000; padding: 12px 18px; background: #1a1a1a; border: 1px solid #ff6b00; border-radius: 50px; color: #ff8c00; font-size: 14px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: none; }
+    .floating-back-btn.show { display: block; }
+    .content-box { background: #1a1a1a; border: 1px solid #333; border-radius: 14px; padding: 20px; margin-top: 10px; line-height: 1.8; color: #ddd; font-size: 14px; }
+    input[type="number"], input[type="text"], input[type="tel"], select { min-width: 0; }
+    .input-error { border-color: #ff3b30 !important; box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.25) !important; }
+
+    .predict-card { background: #1a1a1a; border: 1px solid #333; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .predict-card-label { display: flex; align-items: center; gap: 8px; color: #ff8c00; font-size: 13px; font-weight: bold; margin-bottom: 12px; }
+    .predict-card-label .icon { font-size: 18px; }
+    .predict-card input, .predict-card select { width: 100%; padding: 13px 14px; border-radius: 10px; border: 1px solid #333; background: #222; color: #fff; font-size: 14px; font-family: Tahoma, sans-serif; }
+    .predict-card input:focus, .predict-card select:focus { outline: none; border-color: #ff6b00; }
+    .predict-card input::placeholder { color: #666; }
+    .unit-hint { font-size: 11px; color: #666; margin-top: 6px; text-align: left; direction: ltr; }
+    .gender-row { display: flex; gap: 10px; }
+    .gender-row button { flex: 1; padding: 13px; border-radius: 10px; border: 1px solid #333; background: #222; color: #ccc; cursor: pointer; font-size: 14px; font-family: Tahoma, sans-serif; transition: all 0.2s; }
+    .gender-row button.active { background: #ff6b00; color: #111; border-color: #ff6b00; font-weight: bold; }
+
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.show { display: flex; }
+    .modal-box { background: #1a1a1a; border: 1px solid #ff6b00; border-radius: 18px; padding: 24px 20px; max-width: 400px; width: 100%; text-align: center; animation: popIn 0.25s ease; max-height: 92vh; overflow-y: auto; }
+    @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .result-hero { background: linear-gradient(135deg, rgba(255,107,0,0.15), rgba(255,140,0,0.05)); border: 1px solid rgba(255,107,0,0.3); border-radius: 14px; padding: 20px 16px; margin-bottom: 14px; }
+    .result-hero .label { color: #aaa; font-size: 12px; margin-bottom: 8px; }
+    .result-hero .value { color: #ff8c00; font-size: 52px; font-weight: bold; line-height: 1; margin-bottom: 4px; }
+    .result-hero .unit { color: #888; font-size: 12px; }
+    .result-hero .range { color: #bbb; font-size: 12px; margin-top: 10px; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; }
+
+    .pah-bar-container { margin: 14px 0; }
+    .pah-bar-label { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 6px; }
+    .pah-bar-bg { height: 10px; background: #222; border-radius: 10px; overflow: hidden; border: 1px solid #333; }
+    .pah-bar-fill { height: 100%; background: linear-gradient(90deg, #ff6b00, #ff8c00); border-radius: 10px; transition: width 0.6s ease; }
+
+    .percentile-section { background: #111; border: 1px solid #333; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .percentile-title { color: #ff8c00; font-size: 12px; font-weight: bold; margin-bottom: 10px; text-align: right; }
+    .percentile-track { position: relative; height: 10px; background: linear-gradient(90deg, #2ecc71, #ffb400, #ff6b00); border-radius: 10px; margin: 16px 0 8px; }
+    .percentile-marker { position: absolute; top: -6px; width: 4px; height: 22px; background: #fff; border-radius: 2px; box-shadow: 0 0 8px rgba(255,255,255,0.8); transform: translateX(50%); transition: right 0.6s ease; }
+    .percentile-labels { display: flex; justify-content: space-between; font-size: 10px; color: #666; }
+    .percentile-text { color: #ddd; font-size: 12px; margin-top: 10px; text-align: right; line-height: 1.7; }
+
+    .encourage-section { border-radius: 12px; padding: 16px; margin-bottom: 14px; text-align: right; }
+    .encourage-section.below-avg { background: linear-gradient(135deg, rgba(255,107,0,0.18), rgba(255,140,0,0.08)); border: 1px solid rgba(255,107,0,0.5); }
+    .encourage-section.above-avg { background: linear-gradient(135deg, rgba(46,204,113,0.15), rgba(46,204,113,0.05)); border: 1px solid rgba(46,204,113,0.5); }
+    .encourage-title { font-size: 13px; font-weight: bold; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .encourage-section.below-avg .encourage-title { color: #ff8c00; }
+    .encourage-section.above-avg .encourage-title { color: #2ecc71; }
+    .encourage-text { color: #ddd; font-size: 12px; line-height: 1.9; }
+    .encourage-text strong { color: #ffb400; }
+    .encourage-section.above-avg .encourage-text strong { color: #2ecc71; }
+
+    .golden-window { background: rgba(255,180,0,0.12); border: 1px solid rgba(255,180,0,0.4); border-radius: 10px; padding: 12px; margin-top: 10px; text-align: right; }
+    .golden-window.open { border-color: #2ecc71; background: rgba(46,204,113,0.12); }
+    .golden-window.closed { border-color: #ff6b6b; background: rgba(255,59,48,0.12); }
+    .golden-window-title { font-size: 12px; font-weight: bold; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .golden-window.open .golden-window-title { color: #2ecc71; }
+    .golden-window.closed .golden-window-title { color: #ff6b6b; }
+    .golden-window-text { color: #ccc; font-size: 11px; line-height: 1.9; }
+    .golden-window-text strong { color: #ffb400; }
+
+    .tall-warning { background: rgba(255,180,0,0.08); border: 1px solid rgba(255,180,0,0.3); border-radius: 10px; padding: 12px; margin-top: 10px; text-align: right; }
+    .tall-warning-title { color: #ffb400; font-size: 12px; font-weight: bold; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .tall-warning-text { color: #ccc; font-size: 11px; line-height: 1.9; }
+    .tall-warning-text strong { color: #ffb400; }
+    .tall-warning-text .risk { color: #ff6b6b; }
+
+    .optimized-section { background: rgba(46,204,113,0.08); border: 1px solid rgba(46,204,113,0.3); border-radius: 12px; padding: 14px; margin-bottom: 14px; text-align: right; }
+    .optimized-title { color: #2ecc71; font-size: 12px; font-weight: bold; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .optimized-list { list-style: none; padding: 0; }
+    .optimized-list li { color: #bbb; font-size: 11px; line-height: 1.9; display: flex; justify-content: space-between; }
+    .optimized-list li .val { color: #2ecc71; font-weight: bold; }
+
+    .split-section { display: flex; gap: 8px; margin-bottom: 14px; }
+    .split-box { flex: 1; padding: 12px 8px; border-radius: 10px; text-align: center; }
+    .split-box.genetic { background: rgba(255,107,0,0.12); border: 1px solid rgba(255,107,0,0.3); }
+    .split-box.environment { background: rgba(46,204,113,0.12); border: 1px solid rgba(46,204,113,0.3); }
+    .split-box .pct { font-size: 18px; font-weight: bold; }
+    .split-box.genetic .pct { color: #ff8c00; }
+    .split-box.environment .pct { color: #2ecc71; }
+    .split-box .lbl { font-size: 10px; color: #aaa; margin-top: 4px; }
+
+    .modal-motivation { background: rgba(255,140,0,0.08); color: #ffb400; border: 1px solid rgba(255,140,0,0.2); border-radius: 10px; padding: 12px; font-size: 12px; line-height: 1.8; margin-bottom: 14px; text-align: right; }
+
+    .modal-close-btn { width: 100%; padding: 13px; border: none; border-radius: 11px; background: linear-gradient(90deg, #ff6b00, #ff8c00); color: #111; font-size: 15px; font-weight: bold; cursor: pointer; font-family: Tahoma, sans-serif; }
+    .modal-close-btn:active { opacity: 0.8; }
+    .modal-register-btn { width: 100%; padding: 13px; margin-top: 10px; border: 1px solid #ff6b00; border-radius: 11px; background: transparent; color: #ff8c00; font-size: 15px; font-weight: bold; cursor: pointer; font-family: Tahoma, sans-serif; }
+    .modal-register-btn:active { background: rgba(255,107,0,0.1); }
+
+    .reg-gender-btn { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #333; background: #222; color: #ccc; cursor: pointer; font-size: 14px; }
+    .class-option { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: #222; border: 1px solid #333; border-radius: 10px; margin-bottom: 8px; cursor: pointer; color: #ddd; font-size: 14px; transition: all 0.2s; }
+    .class-option:not(.disabled):hover { border-color: #ff6b00; }
+    .class-option.selected { border-color: #ff6b00; background: rgba(255, 107, 0, 0.15); color: #fff; }
+    .class-option.disabled { opacity: 0.4; cursor: not-allowed; }
+    .class-option .class-capacity { color: #2ecc71; font-weight: bold; font-size: 13px; }
+    .class-option .class-capacity.warn { color: #ffb400; }
+    .class-option.disabled .class-capacity { color: #ff3b30; }
+    .class-desc { font-size: 11px; color: #888; margin-top: 4px; }
+    .test-info { background: #111; border: 1px solid #333; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .test-info h4 { color: #ff8c00; font-size: 13px; margin-bottom: 8px; }
+    .test-info p { color: #bbb; font-size: 12px; line-height: 1.8; }
+    .test-info ul { color: #bbb; font-size: 12px; line-height: 1.9; padding-right: 20px; margin-top: 6px; }
+    .test-table { width:100%; border-collapse:collapse; font-size:11px; color:#bbb; margin-top:8px; }
+    .test-table th, .test-table td { padding:8px 6px; border:1px solid #333; }
+    .test-table th { background:#222; color:#ff8c00; text-align:right; }
+    .test-table td.center { text-align:center; }
+
+    .error-modal-box { border-color: #ff3b30 !important; }
+    .error-icon { font-size: 48px; margin-bottom: 10px; }
+    .error-title { color: #ff6b6b; font-size: 16px; font-weight: bold; margin-bottom: 12px; }
+    .error-message { background: rgba(255, 59, 48, 0.12); border-radius: 10px; padding: 14px; color: #ffb3b3; font-size: 13px; line-height: 1.8; margin-bottom: 16px; text-align: right; }
+  </style>
+</head>
+<body>
+
+  <div id="home" class="page active">
+    <div class="header">
+      <div class="ball">🏀</div>
+      <h1>هیئت بسکتبال<br>شهرستان تربت حیدریه</h1>
+      <p>طرح استعدادیابی و آموزش بسکتبال</p>
+    </div>
+    <button class="menu-btn" onclick="showPage('predict')">پیش‌بینی قد بزرگسالی</button>
+    <button class="menu-btn" onclick="showPage('about')">درباره طرح</button>
+    <button class="menu-btn" onclick="showPage('register')">ثبت‌نام در کلاس‌های آموزشی</button>
+  </div>
+
+  <button id="floatingBackBtn" class="floating-back-btn" onclick="showPage('home')">← بازگشت</button>
+
+  <div id="predict" class="page">
+    <div class="header" style="margin-bottom: 20px;">
+      <h1 style="font-size: 16px; color: #ff8c00;">پیش‌بینی قد بزرگسالی</h1>
+      <p style="font-size: 12px; color: #999;">روش علمی خامیس - روچه (Khamis-Roche)</p>
+    </div>
+
+    <div style="background:#111; border:1px solid #333; border-radius:10px; padding:12px; margin-bottom:14px; font-size:11px; color:#aaa; line-height:1.9;">
+      این روش بر پایه داده‌های کودکان سفیدپوست آمریکایی توسعه یافته (Khamis & Roche, Pediatrics, 1994; PMID: 7936860) و در جمعیت اصلی خود خطای پیش‌بینی حدود ±۱ تا ۲ سانتی‌متر دارد. برای جمعیت ایرانی هنوز اعتبارسنجی محلی وجود ندارد؛ بنابراین نتیجه این سامانه یک «تخمین تقریبی» است، نه یک عدد قطعی. قد والدین بر اساس خودگزارشی است؛ اندازه‌گیری مستقیم می‌تواند دقت پیش‌بینی را بهبود بخشد. اگر قد والدین به طور قابل توجهی بالاتر یا پایین‌تر از میانگین باشد، نتیجه پیش‌بینی ممکن است تمایل به بیش‌برآورد یا کم‌برآورد داشته باشد. محدوده منطقی قد پدر ۱۵۰ تا ۲۱۰ سانتی‌متر و قد مادر ۱۴۰ تا ۱۹۰ سانتی‌متر است. برای ورزشکاران در حال رشد، پایش دوره‌ای قد و مشاوره با مربی و پزشک مهم‌تر از تکیه بر یک پیش‌بینی واحد است.
+    </div>
+
+    <div class="predict-card">
+      <div class="predict-card-label"><span class="icon">👤</span> مشخصات فردی</div>
+      <input type="text" id="fullName" placeholder="نام و نام خانوادگی (مثال: علی محمدی)" style="margin-bottom:12px;">
+      <div class="gender-row">
+        <button type="button" class="gender-btn" data-value="male">پسر</button>
+        <button type="button" class="gender-btn" data-value="female">دختر</button>
+      </div>
+    </div>
+
+    <div class="predict-card">
+      <div class="predict-card-label"><span class="icon">🎂</span> سن</div>
+      <select id="ageSelect">
+        <option value="">انتخاب سن...</option>
+      </select>
+      <div class="unit-hint">بازه مجاز: ۴ تا ۱۷.۵ سال</div>
+    </div>
+
+    <div class="predict-card">
+      <div class="predict-card-label"><span class="icon">📏</span> قد و وزن فعلی</div>
+      <label style="display:block; margin-bottom:6px; color:#888; font-size:11px;">قد (سانتی‌متر)</label>
+      <input type="number" id="height" placeholder="مثال: 152" step="0.1" inputmode="numeric" style="margin-bottom:12px;">
+      <label style="display:block; margin-bottom:6px; color:#888; font-size:11px;">وزن (کیلوگرم)</label>
+      <input type="number" id="weight" placeholder="مثال: 45" step="0.1" inputmode="numeric">
+    </div>
+
+    <div class="predict-card">
+      <div class="predict-card-label"><span class="icon">👨‍👩‍👦</span> قد والدین</div>
+      <label style="display:block; margin-bottom:6px; color:#888; font-size:11px;">قد پدر (سانتی‌متر)</label>
+      <input type="number" id="fatherHeight" placeholder="مثال: 178" step="0.1" inputmode="numeric" style="margin-bottom:12px;">
+      <label style="display:block; margin-bottom:6px; color:#888; font-size:11px;">قد مادر (سانتی‌متر)</label>
+      <input type="number" id="motherHeight" placeholder="مثال: 164" step="0.1" inputmode="numeric">
+      <div class="unit-hint">محدوده منطقی: پدر ۱۵۰–۲۱۰ | مادر ۱۴۰–۱۹۰</div>
+    </div>
+
+    <div class="predict-card">
+      <div class="predict-card-label"><span class="icon">📞</span> اطلاعات تماس (اختیاری)</div>
+      <label style="display:block; margin-bottom:6px; color:#888; font-size:11px;">مدرسه</label>
+      <input type="text" id="school" placeholder="نام مدرسه" style="margin-bottom:12px;">
+      <label style="display:block; margin-bottom:6px; color:#888; font-size:11px;">شماره تماس ولی</label>
+      <input type="tel" id="phone" placeholder="09123456789" inputmode="numeric">
+    </div>
+
+    <button id="calcBtn" type="button" style="width:100%; padding:16px; margin-top:6px; border:none; border-radius:14px; background:linear-gradient(90deg, #ff6b00, #ff8c00); color:#111; font-size:16px; font-weight:bold; cursor:pointer; font-family:Tahoma,sans-serif;">محاسبه قد بزرگسالی</button>
+    <div id="alertBox" style="margin-top:12px;"></div>
+  </div>
+
+  <div id="about" class="page">
+    <div class="header" style="margin-bottom: 20px;">
+      <h1 style="font-size: 16px; color: #ff8c00;">طرح استعدادیابی و آموزش بسکتبال</h1>
+      <p style="font-size: 12px; color: #999;">هیئت بسکتبال تربت حیدریه</p>
+    </div>
+    <div class="content-box">
+      <p style="line-height:1.9; color:#ddd; font-size:14px; margin-bottom:16px;">
+        طرح استعدادیابی و آموزش بسکتبال هیئت شهرستان تربت حیدریه در دو مرحله برگزار می‌شود:
+        <br><br>
+        <strong style="color:#ff8c00;">مرحله اول — دوره آزمایشی ۸ جلسه‌ای:</strong> شهریه این دوره <strong style="color:#2ecc71;">۵۰۰ هزار تومان</strong> (۵۰٪ شهریه کامل) است. در این ۸ جلسه، آموزش‌های پایه بسکتبال ارائه می‌شود: دریبل ایستاده و در حرکت، پاس دو دستی سینه‌ای و بالای سر، شوت (فرم پایه)، و <strong style="color:#2ecc71;">لی‌آپ (گام‌ها و لی‌آپ با دریبل)</strong> در جلسات ۶ و ۷. آزمون‌های حضوری (انسان‌سنجی، توانایی حرکتی، قابلیت یادگیری حرکتی و مشاهده در بازی) به‌صورت پراکنده در طول ۸ جلسه برگزار می‌گردد. شرکت در این دوره هیچ تعهدی برای ادامه ایجاد نمی‌کند.
+        <br><br>
+        <strong style="color:#ff8c00;">مرحله دوم — دوره اصلی:</strong> پس از پایان دوره آزمایشی، نمره نهایی هر ورزشکار از ترکیب «پیش‌بینی قد بزرگسالی» (۲۰ نمره) و «نمره آزمون حضوری» (۸۰ نمره) محاسبه می‌شود. بر اساس این نمره، تخفیف شهریه دوره اصلی به شرح زیر است:
+      </p>
+
+      <div style="background:#222; border-radius:10px; padding:14px; margin-bottom:16px;">
+        <table style="width:100%; border-collapse:collapse; font-size:12px; color:#ddd;">
+          <tr style="background:#1a1a1a; color:#ff8c00;">
+            <th style="padding:8px; border:1px solid #333; text-align:right;">نمره نهایی (از ۱۰۰)</th>
+            <th style="padding:8px; border:1px solid #333; text-align:center;">تخفیف شهریه دوره اصلی</th>
+            <th style="padding:8px; border:1px solid #333; text-align:center;">شهریه قابل پرداخت</th>
+          </tr>
+          <tr>
+            <td style="padding:8px; border:1px solid #333;">۸۰ تا ۱۰۰</td>
+            <td style="padding:8px; border:1px solid #333; text-align:center; color:#2ecc71; font-weight:bold;">۶۰٪</td>
+            <td style="padding:8px; border:1px solid #333; text-align:center;">۴۰۰ هزار تومان</td>
+          </tr>
+          <tr>
+            <td style="padding:8px; border:1px solid #333;">۶۰ تا ۷۹</td>
+            <td style="padding:8px; border:1px solid #333; text-align:center; color:#ffb400; font-weight:bold;">۴۰٪</td>
+            <td style="padding:8px; border:1px solid #333; text-align:center;">۶۰۰ هزار تومان</td>
+          </tr>
+          <tr>
+            <td style="padding:8px; border:1px solid #333;">زیر ۶۰</td>
+            <td style="padding:8px; border:1px solid #333; text-align:center; color:#888;">بدون تخفیف</td>
+            <td style="padding:8px; border:1px solid #333; text-align:center;">۱ میلیون تومان</td>
+          </tr>
+        </table>
+      </div>
+
+      <p style="line-height:1.9; color:#ddd; font-size:14px; margin-bottom:16px;">
+        <strong style="color:#ffb400;">تخفیف تداوم:</strong> ورزشکارانی که در ۸ جلسه دوره آزمایشی حضور کامل داشته باشند، علاوه بر تخفیف بالا، از <strong style="color:#ffb400;">۱۰٪ تخفیف اضافی</strong> در دوره اصلی نیز بهره‌مند می‌شوند.
+        <br><br>
+        <strong style="color:#888; font-size:12px;">📌 توجه: شهریه دوره آزمایشی (۵۰۰ هزار تومان) جدا از شهریه دوره اصلی است و در صورت انصراف از ادامه، قابل بازگشت نیست.</strong>
+      </p>
+
+      <div class="test-info" style="border-color:#ffb400;">
+        <h4>📊 ساختار نمره نهایی (از ۱۰۰)</h4>
+        <p>نمره نهایی هر ورزشکار از ترکیب دو لایه محاسبه می‌شود:</p>
+        <table class="test-table">
+          <thead>
+            <tr>
+              <th>لایه</th>
+              <th>بخش</th>
+              <th style="text-align:center;">نمره</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="2" style="vertical-align:middle; color:#ff8c00; font-weight:bold;">لایه اول</td>
+              <td>پیش‌بینی قد بزرگسالی (بر اساس درصد جایگاه در جمعیت همسال)</td>
+              <td class="center">۲۰</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="color:#888; font-size:10px;">این نمره از صفحه «پیش‌بینی قد بزرگسالی» به دست می‌آید و مقدار خام سانتی‌متر نیست، بلکه درصد جایگاه در جمعیت همسال همجنس است.</td>
+            </tr>
+            <tr>
+              <td rowspan="4" style="vertical-align:middle; color:#2ecc71; font-weight:bold;">لایه دوم</td>
+              <td>انسان‌سنجی (قد، وزن، طول بازو، درصد چربی)</td>
+              <td class="center">۱۵</td>
+            </tr>
+            <tr>
+              <td>توانایی حرکتی زیستی (سرعت، پرش، چابکی T، تعادل، انعطاف، استقامت)</td>
+              <td class="center">۲۵</td>
+            </tr>
+            <tr>
+              <td>قابلیت یادگیری حرکتی (سرعت یادگیری + پشتکار و تمرکز)</td>
+              <td class="center">۲۵</td>
+            </tr>
+            <tr>
+              <td>مشاهده در بازی (رفتار در بازی + اعتماد به نفس و تصمیم‌گیری)</td>
+              <td class="center">۱۵</td>
+            </tr>
+            <tr style="background:#222;">
+              <td colspan="2" style="color:#ffb400; font-weight:bold;">مجموع نمره نهایی</td>
+              <td class="center" style="color:#ffb400; font-weight:bold;">۱۰۰</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="test-info" style="border-color:#ff6b00;">
+        <h4>🏀 بسکتبال و رشد قد — باور درست و غلط</h4>
+        <p style="margin-bottom:8px;">بسیاری تصور می‌کنند بسکتبال به‌خودی‌خود باعث افزایش قد می‌شود. اما شواهد علمی می‌گویند:</p>
+        <ul>
+          <li><strong>بسکتبال قد را «بیشتر» نمی‌کند:</strong> مطالعات معتبر نشان داده‌اند که ورزش — حتی بسکتبال — تأثیر مستقیمی بر رشد طولی استخوان‌ها ندارد. قدبلند بودن بسکتبالیست‌ها بیشتر به دلیل «انتخاب طبیعی» است؛ یعنی کودکان قدبلندتر از ابتدا جذب این ورزش می‌شوند.</li>
+          <li><strong>اما بسکتبال به رشد سالم کمک می‌کند:</strong> ورزش منظم (به‌ویژه ورزش‌های پرشی مثل بسکتبال) به سلامت استخوان‌ها، قدرت عضلات، ترشح هورمون رشد و ایجاد عادت‌های سالم (خواب، تغذیه، مدیریت استرس) کمک می‌کند.</li>
+          <li><strong>پایش رشد در کلاس‌های هیئت:</strong> در کلاس‌های آموزشی هیئت بسکتبال، قد و وزن کودکان به‌صورت دوره‌ای اندازه‌گیری و ثبت می‌شود. با توصیه‌های علمی (تغذیه، خواب، تمرینات اصلاحی) به کودک شما کمک می‌کنیم به <strong style="color:#2ecc71;">نهایت پتانسیل رشد ژنتیکی خود</strong> برسد.</li>
+        </ul>
+      </div>
+
+      <div class="test-info">
+        <h4>🏃 آزمون حضوری (ویژه افراد بدون سابقه بسکتبال)</h4>
+        <table class="test-table">
+          <thead>
+            <tr>
+              <th>بخش</th>
+              <th>آزمون‌ها</th>
+              <th style="text-align:center;">نمره</th>
+              <th style="text-align:center;">نمره (۱–۵)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>انسان‌سنجی</td>
+              <td>قد، وزن، طول بازو، درصد چربی</td>
+              <td class="center">۱۵</td>
+              <td class="center">—</td>
+            </tr>
+            <tr>
+              <td>توانایی حرکتی زیستی</td>
+              <td>دوی ۲۰ متر، پرش عمودی، چابکی T، تعادل، انعطاف‌پذیری، استقامت</td>
+              <td class="center">۲۵</td>
+              <td class="center">—</td>
+            </tr>
+            <tr>
+              <td>قابلیت یادگیری حرکتی</td>
+              <td>سرعت یادگیری حرکت + پشتکار و تمرکز (مشاهده در تمرین)</td>
+              <td class="center">۲۵</td>
+              <td class="center">—</td>
+            </tr>
+            <tr>
+              <td>مشاهده در بازی</td>
+              <td>رفتار در بازی + اعتماد به نفس و تصمیم‌گیری (مشاهده در بازی)</td>
+              <td class="center">۱۵</td>
+              <td class="center">—</td>
+            </tr>
+            <tr style="background:#222;">
+              <td colspan="2" style="color:#ffb400; font-weight:bold;">مجموع</td>
+              <td class="center" style="color:#ffb400; font-weight:bold;">۸۰</td>
+              <td class="center" style="color:#ffb400; font-weight:bold;">—</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin-top:8px; color:#ffb400; font-size:11px;">📌 موارد روان‌شناختی (علاقه، اعتماد به نفس، تصمیم‌گیری، تمرکز، پشتکار) در توضیح دو بعد «قابلیت یادگیری حرکتی» و «مشاهده در بازی» ادغام شده‌اند.</p>
+      </div>
+
+      <div class="test-info" style="border-color:#333; margin-top:8px;">
+        <h4 style="font-size:12px; color:#ffb400;">🏃‍♂️ آزمون چابکی T (T-Test)</h4>
+        <p style="font-size:11px; color:#bbb; line-height:1.9;">
+          چهار مخروط به شکل T چیده می‌شود (فاصله هر بازو ۵ متر). آزمودنی از نقطه شروع به جلو می‌دود، به عقب برمی‌گردد، به چپ و راست می‌رود و در نهایت از خط پایان عبور می‌کند. این آزمون سرعت، تغییر جهت و هماهنگی عصبی-عضلانی را می‌سنجد و برای افراد بدون سابقه بسکتبال کاملاً مناسب است. دو بار اجرا و بهترین زمان ثبت می‌شود.
+        </p>
+      </div>
+
+      <p style="font-size:11px; color:#888; margin-bottom:16px; line-height:1.8;">📌 نمره‌دهی و استخراج نتایج آزمون عملی در جلسه حضوری در سالن انجام می‌شود و ملاک تخفیف شهریه، مجموع نمره قد بزرگسالی و آزمون عملی خواهد بود.</p>
+
+      <hr style="border:none; border-top:1px solid #333; margin:16px 0;">
+      <p style="font-size:14px; color:#ff8c00; font-weight:bold; margin-bottom:10px;">🗓 کلاس‌های آموزشی</p>
+      <div style="background:#222; padding:12px; border-radius:10px; margin-bottom:8px;">
+        <p style="color:#ff8c00; font-weight:bold; font-size:13px; margin-bottom:4px;">کلاس اول (دختران)</p>
+        <p style="color:#ccc; font-size:12px; line-height:1.8;">شنبه‌ها و دوشنبه‌ها | ساعت ۱۷:۳۰ تا ۱۹:۰۰</p>
+        <p style="color:#888; font-size:11px;">مکان: سالن مطهری، چهارراه فرهنگ</p>
+      </div>
+      <div style="background:#222; padding:12px; border-radius:10px; margin-bottom:8px;">
+        <p style="color:#ff8c00; font-weight:bold; font-size:13px; margin-bottom:4px;">کلاس دوم (پسران)</p>
+        <p style="color:#ccc; font-size:12px; line-height:1.8;">شنبه‌ها ساعت ۱۹:۰۰ تا ۲۰:۳۰ و چهارشنبه‌ها ساعت ۱۷:۳۰ تا ۱۹:۰۰</p>
+        <p style="color:#888; font-size:11px;">مکان: سالن مطهری، چهارراه فرهنگ</p>
+      </div>
+      <div style="background:#222; padding:12px; border-radius:10px; margin-bottom:8px;">
+        <p style="color:#ff8c00; font-weight:bold; font-size:13px; margin-bottom:4px;">کلاس سوم (پسران)</p>
+        <p style="color:#ccc; font-size:12px; line-height:1.8;">یکشنبه‌ها و سه‌شنبه‌ها | ساعت ۱۹:۰۰ تا ۲۰:۳۰</p>
+        <p style="color:#888; font-size:11px;">مکان: سالن مطهری، چهارراه فرهنگ</p>
+      </div>
+      <p style="color:#ffb400; font-size:12px; margin-top:12px; line-height:1.8;">⚠️ دانش‌آموزان پسر می‌توانند یکی از کلاس‌های دوم یا سوم را انتخاب کنند. دانش‌آموزان دختر فقط می‌توانند کلاس اول را انتخاب کنند.</p>
+      <button onclick="showPage('register')" style="width:100%; padding:15px; margin-top:20px; border:none; border-radius:12px; background:linear-gradient(90deg,#ff6b00,#ff8c00); color:#111; font-size:15px; font-weight:bold; cursor:pointer;">ثبت‌نام در کلاس‌ها</button>
+    </div>
+  </div>
+
+  <div id="register" class="page">
+    <div class="header" style="margin-bottom: 20px;">
+      <h1 style="font-size: 16px; color: #ff8c00;">ثبت‌نام در کلاس‌های آموزشی</h1>
+      <p style="font-size: 12px; color: #999;">هیئت بسکتبال تربت حیدریه</p>
+    </div>
+    <div class="content-box">
+      <p style="font-size:12px; color:#aaa; margin-bottom:16px; line-height:1.8;">لطفاً اطلاعات فرزند خود را وارد کنید. پس از ثبت‌نام، همکاران ما برای هماهنگی آزمون عملی و شروع کلاس‌ها با شما تماس خواهند گرفت.</p>
+      <label style="display:block; margin-bottom:6px; color:#aaa; font-size:13px;">نام و نام خانوادگی</label>
+      <input type="text" id="regFullName" placeholder="مثال: علی محمدی" style="width:100%; padding:12px; margin-bottom:14px; border-radius:10px; border:1px solid #333; background:#222; color:#fff;">
+      <label style="display:block; margin-bottom:6px; color:#aaa; font-size:13px;">شماره تماس</label>
+      <input type="tel" id="regPhone" placeholder="09123456789" inputmode="numeric" style="width:100%; padding:12px; margin-bottom:14px; border-radius:10px; border:1px solid #333; background:#222; color:#fff;">
+      <label style="display:block; margin-bottom:6px; color:#aaa; font-size:13px;">جنسیت</label>
+      <div style="display:flex; gap:10px; margin-bottom:14px;">
+        <button type="button" class="reg-gender-btn" data-value="male">پسر</button>
+        <button type="button" class="reg-gender-btn" data-value="female">دختر</button>
+      </div>
+      <label style="display:block; margin-bottom:6px; color:#aaa; font-size:13px;">تاریخ تولد (شمسی)</label>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <input type="number" id="regBirthYear" placeholder="سال" inputmode="numeric" list="regBirthYearList" style="flex:1.6; min-width:0; padding:12px; border-radius:10px; border:1px solid #333; background:#222; color:#fff;">
+        <datalist id="regBirthYearList"></datalist>
+        <input type="number" id="regBirthMonth" placeholder="ماه" inputmode="numeric" list="regBirthMonthList" style="flex:1; min-width:0; padding:12px; border-radius:10px; border:1px solid #333; background:#222; color:#fff;">
+        <datalist id="regBirthMonthList">
+          <option value="1">فروردین</option><option value="2">اردیبهشت</option><option value="3">خرداد</option>
+          <option value="4">تیر</option><option value="5">مرداد</option><option value="6">شهریور</option>
+          <option value="7">مهر</option><option value="8">آبان</option><option value="9">آذر</option>
+          <option value="10">دی</option><option value="11">بهمن</option><option value="12">اسفند</option>
+        </datalist>
+        <input type="number" id="regBirthDay" placeholder="روز" inputmode="numeric" list="regBirthDayList" style="flex:1; min-width:0; padding:12px; border-radius:10px; border:1px solid #333; background:#222; color:#fff;">
+        <datalist id="regBirthDayList"></datalist>
+      </div>
+      <label style="display:block; margin-bottom:6px; color:#aaa; font-size:13px;">مدرسه</label>
+      <input type="text" id="regSchool" placeholder="نام مدرسه" style="width:100%; padding:12px; margin-bottom:14px; border-radius:10px; border:1px solid #333; background:#222; color:#fff;">
+      <hr style="border: none; border-top: 1px solid #333; margin: 18px 0;">
+      <p style="font-size:14px; color:#ff8c00; font-weight:bold; margin-bottom:12px;">انتخاب کلاس</p>
+      <div id="classList"></div>
+      <button id="regSubmitBtn" type="button" style="width:100%; padding:15px; margin-top:16px; border:none; border-radius:12px; background:linear-gradient(90deg,#ff6b00,#ff8c00); color:#111; font-size:16px; font-weight:bold; cursor:pointer;">ثبت‌نام نهایی</button>
+    </div>
+  </div>
+
+  <div id="resultModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="result-hero">
+        <div class="label">قد پیش‌بینی‌شده در بزرگسالی</div>
+        <div class="value" id="modalPredValue">—</div>
+        <div class="unit">سانتی‌متر</div>
+        <div class="range" id="modalRangeText"></div>
+      </div>
+      <div class="pah-bar-container">
+        <div class="pah-bar-label">
+          <span>درصد قد طی‌شده</span>
+          <span id="pahPercentLabel">—</span>
+        </div>
+        <div class="pah-bar-bg">
+          <div class="pah-bar-fill" id="pahBarFill" style="width:0%;"></div>
+        </div>
+      </div>
+      <div class="percentile-section">
+        <div class="percentile-title">📊 جایگاه در جمعیت</div>
+        <div class="percentile-track">
+          <div class="percentile-marker" id="percentileMarker" style="right:50%;"></div>
+        </div>
+        <div class="percentile-labels">
+          <span>کوتاه‌تر</span>
+          <span>میانه</span>
+          <span>بلندتر</span>
+        </div>
+        <div class="percentile-text" id="percentileText"></div>
+      </div>
+      <div id="goldenWindow" class="golden-window" style="display:none;">
+        <div class="golden-window-title" id="goldenWindowTitle"></div>
+        <div class="golden-window-text" id="goldenWindowText"></div>
+      </div>
+      <div id="encourageBelow" class="encourage-section below-avg" style="display:none;">
+        <div class="encourage-title">🚀 این پایان راه نیست!</div>
+        <div class="encourage-text">
+          قد پیش‌بینی‌شده شما کمی کمتر از میانگین است، اما <strong>ژنتیک همه چیز نیست</strong>! در کلاس‌های هیئت بسکتبال، <strong>پایش رشد کودکان</strong> به‌صورت دوره‌ای انجام می‌شود و با <strong>توصیه‌های علمی</strong> (تغذیه، خواب، تمرینات اصلاحی) به فرزند شما کمک می‌کنیم به <strong>نهایت پتانسیل رشد قدی خود</strong> برسد. همین حالا ثبت‌نام کنید و مسیر رشد را جدی بگیرید.
+        </div>
+      </div>
+      <div id="encourageAbove" class="encourage-section above-avg" style="display:none;">
+        <div class="encourage-title">📏 قد بلند: هم فرصت، هم مسئولیت</div>
+        <div class="encourage-text">
+          قد بلند یک <strong>فرصت عالی</strong> در بسکتبال است، اما اگر با ورزش همراه نباشد، می‌تواند به یک <strong>تهدید</strong> تبدیل شود. قد بلند بدون تمرین ممکن است باعث <strong class="risk">ضعف هماهنگی عصبی-عضلانی، کمردرد، زانو درد و مشکلات وضعیت بدنی</strong> شود.
+          <div class="tall-warning">
+            <div class="tall-warning-title">🏀 چرا بسکتبال؟</div>
+            <div class="tall-warning-text">
+              بسکتبال با تمرینات پرشی، تغییر جهت و کنترل بدن، <strong>هماهنگی عصب و عضله</strong> را تقویت می‌کند و به فرد قدبلند کمک می‌کند از قد خود به‌صورت <strong>مؤثر و سالم</strong> استفاده کند. در کلاس‌های هیئت، قد فرزند شما به‌صورت دوره‌ای پایش می‌شود و تمرینات متناسب با ساختار بدنی او طراحی می‌گردد.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="optimized-section" id="optimizedSection">
+        <div class="optimized-title">🌟 پتانسیل بهینه‌شده</div>
+        <ul class="optimized-list">
+          <li><span>اصلاح وضعیت بدن (Posture)</span><span class="val">+۰.۵ تا ۲.۰ سانتی‌متر</span></li>
+          <li><span>کشش ستون فقرات</span><span class="val">+۰.۲ تا ۱.۵ سانتی‌متر</span></li>
+          <li><span>تغذیه و خواب مناسب</span><span class="val">+۰.۵ تا ۱.۵ سانتی‌متر</span></li>
+        </ul>
+      </div>
+      <div class="split-section">
+        <div class="split-box genetic">
+          <div class="pct">۷۰-۸۵٪</div>
+          <div class="lbl">ژنتیک</div>
+        </div>
+        <div class="split-box environment">
+          <div class="pct">۱۵-۳۰٪</div>
+          <div class="lbl">محیط</div>
+        </div>
+      </div>
+      <div class="modal-motivation" id="modalMotivation"></div>
+      <button id="modalRegisterBtn" class="modal-register-btn" type="button">ثبت‌نام در طرح</button>
+      <button id="modalCloseBtn" class="modal-close-btn" type="button" style="margin-top:8px;">متوجه شدم ✓</button>
+    </div>
+  </div>
+
+  <div id="regSuccessModal" class="modal-overlay">
+    <div class="modal-box">
+      <p style="font-size:48px; margin-bottom:8px;">✅</p>
+      <p style="color:#2ecc71; font-size:16px; font-weight:bold; margin-bottom:12px;">ثبت‌نام با موفقیت انجام شد</p>
+      <div id="regSuccessDetails" style="color:#ddd; font-size:13px; line-height:2; background:rgba(46,204,113,0.12); border-radius:10px; padding:14px; text-align:right; margin-bottom:16px;"></div>
+      <div style="background:rgba(255,107,0,0.12); border-radius:10px; padding:14px; margin-bottom:16px; text-align:right;">
+        <p style="color:#ff8c00; font-size:13px; font-weight:bold; margin-bottom:8px;">📞 تماس برای قطعی شدن ثبت‌نام</p>
+        <p style="color:#ddd; font-size:13px; line-height:1.8;">همکاران ما با شما تماس می‌گیرند. اما چنانچه ظرف ۴۸ ساعت تماس نگرفتند یا در اولین جلسه از کلاس انتخابی به محل سالن بیایید، با شماره زیر تماس بگیرید:</p>
+        <p style="color:#2ecc71; font-size:18px; font-weight:bold; margin-top:8px; direction:ltr; text-align:center;">۰۹۱۵۳۳۱۶۹۵۷</p>
+        <p style="color:#aaa; font-size:12px; text-align:center;">آقای علی شیبانی نوقابی</p>
+      </div>
+      <button id="showAboutBtn" class="modal-register-btn" type="button" style="margin-bottom:8px;">📖 توضیحات طرح و تخفیف شهریه</button>
+      <button id="regSuccessCloseBtn" class="modal-close-btn" type="button">متوجه شدم ✓</button>
+    </div>
+  </div>
+
+  <div id="regErrorModal" class="modal-overlay">
+    <div class="modal-box error-modal-box">
+      <p class="error-icon">⚠️</p>
+      <p class="error-title">ثبت‌نام انجام نشد</p>
+      <div id="regErrorMessage" class="error-message"></div>
+      <button id="regErrorCloseBtn" class="modal-close-btn" type="button">باشه، اصلاح می‌کنم</button>
+    </div>
+  </div>
+
+  <div id="duplicatePhoneModal" class="modal-overlay">
+    <div class="modal-box">
+      <p style="font-size:48px; margin-bottom:8px;">📞</p>
+      <p style="color:#ffb400; font-size:16px; font-weight:bold; margin-bottom:12px;">شماره تلفن تکراری</p>
+      <div id="duplicatePhoneMessage" style="color:#ddd; font-size:13px; line-height:1.9; background:rgba(255,180,0,0.1); border-radius:10px; padding:14px; text-align:right; margin-bottom:16px;"></div>
+      <button id="duplicatePhoneYesBtn" class="modal-close-btn" type="button" style="margin-bottom:8px;">بله، فرد جدید را ثبت کن</button>
+      <button id="duplicatePhoneNoBtn" class="modal-register-btn" type="button">خیر، انصراف</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== Telegram Mini App Initialization =====
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    // ===== Telegram User Info =====
+    const tgUser = tg.initDataUnsafe?.user || {};
+    const telegramId = tgUser.id || '';
+    const telegramUsername = tgUser.username || '';
+    const telegramFirstName = tgUser.first_name || '';
+
+    // ===== Event Logging =====
+    function logEvent(eventName, extra) {
+      if (!GOOGLE_SHEET_URL) return;
+      var payload = new URLSearchParams({
+        type: 'event',
+        secret: SECRET,
+        event: eventName,
+        telegramId: telegramId,
+        telegramUsername: telegramUsername,
+        telegramFirstName: telegramFirstName,
+        page: document.querySelector('.page.active')?.id || '',
+        timestamp: new Date().toISOString()
+      });
+      if (extra) {
+        Object.keys(extra).forEach(function(k) { payload.append(k, extra[k]); });
+      }
+      fetch(GOOGLE_SHEET_URL, { method: 'POST', body: payload }).catch(function(e) { console.error(e); });
+    }
+
+    // ===== Floating Back Button =====
+    function updateFloatingBackBtn() {
+      var activePage = document.querySelector('.page.active');
+      var btn = document.getElementById('floatingBackBtn');
+      if (!btn) return;
+      if (activePage && activePage.id !== 'home') {
+        btn.classList.add('show');
+      } else {
+        btn.classList.remove('show');
+      }
+    }
+
+    var selectedGender = null;
+    var regSelectedGender = null;
+    var regSelectedClass = null;
+    var globalCapacity = { class1: 20, class2: 20, class3: 20 };
+    var GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzNY4RN24odHN18NsNdCIoduhOUXWuTS5ykxH1_3kzauJEV3AcM55M6-G2ChNOactik/exec";
+    var SECRET = "TORBAT_BASKETBALL_1405";
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(function(page) { page.classList.remove('active'); });
+      document.getElementById(pageId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateFloatingBackBtn();
+      if (pageId === 'register') {
+        setTimeout(function() { renderClassOptions(); }, 50);
+        logEvent('page_view', { page_name: 'register' });
+      } else if (pageId === 'predict') {
+        logEvent('page_view', { page_name: 'predict' });
+      } else if (pageId === 'about') {
+        logEvent('page_view', { page_name: 'about' });
+      } else if (pageId === 'home') {
+        logEvent('page_view', { page_name: 'home' });
+      }
+    }
+
+    function toEnglishDigits(str) {
+      if (str === null || str === undefined) return '';
+      str = String(str);
+      var map = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+      return str.replace(/[۰-۹٠-٩]/g, function(ch) { return map[ch]; });
+    }
+
+    function highlightField(id, on) {
+      var el = document.getElementById(id); if (!el) return;
+      if (on) el.classList.add('input-error'); else el.classList.remove('input-error');
+    }
+
+    function clearAllHighlights(containerId) {
+      var container = containerId ? document.getElementById(containerId) : document;
+      if (container) container.querySelectorAll('.input-error').forEach(function(el) { el.classList.remove('input-error'); });
+    }
+
+    function showRegError(message) {
+      document.getElementById('regErrorMessage').innerHTML = message;
+      document.getElementById('regErrorModal').classList.add('show');
+    }
+
+    function populateAgeSelect() {
+      var select = document.getElementById('ageSelect');
+      if (!select) return;
+      select.innerHTML = '<option value="">انتخاب سن...</option>';
+      for (var age = 4; age <= 17.5; age += 0.5) {
+        var opt = document.createElement('option');
+        opt.value = age;
+        opt.textContent = age + ' سال';
+        select.appendChild(opt);
+      }
+    }
+
+    const boysCoef = {
+      4.0:  [-10.2567, 1.23812, -0.087235, 0.50286],
+      4.5:  [-10.7190, 1.15964, -0.074454, 0.52887],
+      5.0:  [-11.0213, 1.10674, -0.064778, 0.53919],
+      5.5:  [-11.1556, 1.07480, -0.057760, 0.53691],
+      6.0:  [-11.1138, 1.05923, -0.052947, 0.52513],
+      6.5:  [-11.0221, 1.05542, -0.049892, 0.50692],
+      7.0:  [-11.0000, 1.05800, -0.048000, 0.48500],
+      7.5:  [-11.1220, 1.06572, -0.046261, 0.43171],
+      8.0:  [-11.1571, 1.05166, -0.045254, 0.42776],
+      8.5:  [-11.1405, 1.02174, -0.043311, 0.43593],
+      9.0:  [-10.8161, 0.91707, -0.036181, 0.49187],
+      9.5:  [-10.4917, 0.81239, -0.029050, 0.54781],
+      10.0: [-10.2491, 0.77687, -0.026605, 0.56595],
+      10.5: [-10.0065, 0.74134, -0.024167, 0.58409],
+      11.0: [-9.5000,  0.70000, -0.020000, 0.60000],
+      11.5: [-8.9317,  0.65426, -0.019031, 0.61208],
+      12.0: [-7.8632,  0.60818, -0.013895, 0.62407],
+      12.5: [-7.0000,  0.62000, -0.012000, 0.58000],
+      13.0: [-6.2000,  0.64000, -0.010000, 0.53000],
+      13.5: [-5.9789,  0.62322, -0.009131, 0.53938],
+      14.0: [-5.8684,  0.61483, -0.008696, 0.54407],
+      14.5: [-5.7578,  0.60643, -0.008261, 0.54875],
+      15.0: [-5.0000,  0.70000, -0.006000, 0.40000],
+      15.5: [-4.2437,  0.76688, -0.004848, 0.32116],
+      16.0: [-3.8655,  0.80031, -0.004271, 0.28173],
+      16.5: [-3.4873,  0.83375, -0.003695, 0.24231],
+      17.0: [-2.5000,  0.88000, -0.002000, 0.15000],
+      17.5: [2.26429,  0.89246,  0.00057,  0.07227]
+    };
+
+    const girlsCoef = {
+      4.0:  [-8.13250, 1.24768, -0.19435, 0.44774],
+      4.5:  [-6.47656, 1.22177, -0.18519, 0.41381],
+      5.0:  [-5.13583, 1.19932, -0.17530, 0.38467],
+      5.5:  [-4.13791, 1.17880, -0.16484, 0.36039],
+      6.0:  [-3.51039, 1.15866, -0.15400, 0.34105],
+      6.5:  [-3.14322, 1.13737, -0.14294, 0.32672],
+      7.0:  [-2.87645, 1.11342, -0.13184, 0.31748],
+      7.5:  [-2.66291, 1.08525, -0.12086, 0.31340],
+      8.0:  [-2.45559, 1.05135, -0.11019, 0.31457],
+      8.5:  [-2.20728, 1.01018, -0.09999, 0.32105],
+      9.0:  [-1.63529, 0.95504, -0.09085, 0.33565],
+      9.5:  [-1.06330, 0.89989, -0.08171, 0.35025],
+      10.0: [0.45518,  0.82101, -0.07455, 0.37593],
+      10.5: [1.97366,  0.74213, -0.06739, 0.40161],
+      11.0: [3.50436,  0.67173, -0.06136, 0.42042],
+      11.5: [4.17401,  0.65813, -0.05515, 0.40766],
+      12.0: [4.84365,  0.64452, -0.04894, 0.39490],
+      12.5: [4.27209,  0.67386, -0.04272, 0.35606],
+      13.0: [3.21417,  0.72260, -0.03621, 0.31163],
+      13.5: [2.50000,  0.78000, -0.03000, 0.28000],
+      14.0: [1.20000,  0.85000, -0.02200, 0.20000],
+      14.5: [-0.50000, 0.91000, -0.01800, 0.15000],
+      15.0: [-2.35055, 0.97319, -0.01477, 0.09880],
+      15.5: [-2.80000, 1.00000, -0.01200, 0.08000],
+      16.0: [-2.60000, 1.01500, -0.00700, 0.05000],
+      16.5: [-2.41657, 1.02573, -0.00340, 0.02364],
+      17.0: [-0.65579, 0.98054, -0.00100, 0.03584],
+      17.5: [2.26429,  0.89246,  0.00057,  0.07227]
+    };
+
+    function getCoef(sex, age) {
+      var table = sex === 'male' ? boysCoef : girlsCoef;
+      var ages = Object.keys(table).map(Number).sort(function(a, b) { return a - b; });
+      if (ages.length === 0) return null;
+      if (age <= ages[0]) return table[ages[0]];
+      if (age >= ages[ages.length - 1]) return table[ages[ages.length - 1]];
+      var lo = ages[0], hi = ages[1];
+      for (var i = 0; i < ages.length - 1; i++) {
+        if (age >= ages[i] && age <= ages[i + 1]) { lo = ages[i]; hi = ages[i + 1]; break; }
+      }
+      var t = (age - lo) / (hi - lo);
+      var c1 = table[lo];
+      var c2 = table[hi];
+      return [
+        c1[0] + t * (c2[0] - c1[0]),
+        c1[1] + t * (c2[1] - c1[1]),
+        c1[2] + t * (c2[2] - c1[2]),
+        c1[3] + t * (c2[3] - c1[3])
+      ];
+    }
+
+    function predictAdultHeight(gender, age, height, weight, fatherHeight, motherHeight) {
+      if (age < 4 || age > 17.5) return { error: 'سن باید بین ۴ تا ۱۷.۵ سال باشد.' };
+      var coef = getCoef(gender, age);
+      if (!coef) return { error: 'ضرایب برای این جنسیت موجود نیست.' };
+      var hIn = height / 2.54;
+      var wLb = weight * 2.20462;
+      var midIn = ((fatherHeight + motherHeight) / 2) / 2.54;
+      var pahIn = coef[0] + coef[1] * hIn + coef[2] * wLb + coef[3] * midIn;
+      var predicted = pahIn * 2.54;
+      var error = gender === 'male' ? 2.2 : 1.7;
+      var pahPercent = Math.min(100, Math.round((height / predicted) * 100));
+      return { predicted: predicted.toFixed(1), errorMargin: error, pahPercent: pahPercent };
+    }
+
+    function calculatePercentile(predictedCm, gender) {
+      var mean = gender === 'male' ? 174 : 161;
+      var sd = gender === 'male' ? 7.5 : 7.0;
+      var z = (predictedCm - mean) / sd;
+      var percentile = Math.round(100 / (1 + Math.exp(-1.7 * z)));
+      return Math.max(1, Math.min(99, percentile));
+    }
+
+    function getGoldenWindowInfo(gender, age) {
+      var limit = gender === 'male' ? 16 : 14;
+      var limitLabel = gender === 'male' ? '۱۶' : '۱۴';
+      var genderLabel = gender === 'male' ? 'پسران' : 'دختران';
+      if (age < limit) {
+        var remaining = (limit - age).toFixed(1);
+        return {
+          open: true,
+          title: '⏳ پنجره طلایی رشد هنوز باز است!',
+          text: 'برای ' + genderLabel + '، پنجره طلایی رشد تا قبل از ' + limitLabel + ' سالگی است. شما حدود <strong>' + remaining + ' سال</strong> فرصت دارید. این زمان بهترین موقعیت برای بهره‌گیری از تمرین، تغذیه و خواب مناسب جهت رسیدن به نهایت پتانسیل رشد است. آن را از دست ندهید!'
+        };
+      } else {
+        return {
+          open: false,
+          title: '⌛ پنجره طلایی رشد در حال بسته شدن است',
+          text: 'برای ' + genderLabel + '، پنجره طلایی رشد معمولاً تا قبل از ' + limitLabel + ' سالگی است. با این حال، با تمرینات اصلاحی و سبک زندگی سالم همچنان می‌توانید از پتانسیل باقی‌مانده رشد و سلامت استخوان‌ها بهره ببرید. مشاوره با مربیان هیئت می‌تواند مفید باشد.'
+        };
+      }
+    }
+
+    var motivationMessages = [
+      '😴 خواب کافی (۸ تا ۱۰ ساعت) در تاریکی مطلق، مهم‌ترین عامل ترشح هورمون رشد (HGH) در شب است.',
+      '🥚 پروتئین کافی (تخم‌مرغ، گوشت، حبوبات) سوخت اصلی ساخت بافت‌های جدید و استخوان‌سازی است.',
+      '🥛 کلسیم، فسفر و ویتامین D (از لبنیات و نور آفتاب) سلامت و تراکم استخوان‌ها را تضمین می‌کنند.',
+      '🏃‍♂️ ورزش‌های پرشی مثل بسکتبال و والیبال به‌خاطر فشار مفید روی صفحات رشد پا، بهترین محرک برای رشد هستند.',
+      '🚫 مصرف نوشیدنی‌های گازدار (به‌خاطر اسید فسفریک) و قند زیاد، جذب کلسیم را مختل می‌کند.',
+      '🧘 استرس مزمن سطح کورتیزول را بالا می‌برد و این هورمون مستقیماً هورمون رشد را سرکوب می‌کند.',
+      '🧍 اصلاح وضعیت بدنی (Posture) مانند صاف ایستادن، قد شما را به‌صورت ظاهری تا ۲ تا ۳ سانتی‌متر بلندتر نشان می‌دهد.',
+      '🍔 رژیم غذایی پر از چربی اشباع و فست‌فود، هورمون‌های رشد را دچار اختلال می‌کند.',
+      '🧬 ژنتیک ۸۰٪ قد نهایی را تعیین می‌کند، اما تغذیه و محیط در ۲۰٪ باقی‌مانده نقش تعیین‌کننده‌ای دارند.',
+      '🏊 شنا کردن باعث کشش عضلات پشت و ستون فقرات می‌شود و به فرم صحیح بدن کمک می‌کند.',
+      '🐟 امگا ۳ موجود در ماهی، به کاهش التهاب و بهبود جذب مواد مغذی کمک می‌کند.',
+      '🌙 هورمون رشد در عمیق‌ترین مرحله خواب (خواب REM و موج آهسته) ترشح می‌شود؛ دیر خوابیدن این چرخه را خراب می‌کند.',
+      '🥦 ویتامین K موجود در سبزیجات برگ سبز، در تثبیت کلسیم در استخوان‌ها نقش کلیدی دارد.',
+      '📉 مصرف بیش از حد نمک، دفع کلسیم از ادرار را افزایش می‌دهد و به استخوان‌ها آسیب می‌زند.',
+      '🎯 پنجره طلایی رشد برای پسران ۱۲ تا ۱۶ و برای دختران ۱۰ تا ۱۴ سالگی است؛ این زمان را جدی بگیرید.',
+      '⚖️ وزن بسیار بالا یا بسیار پایین هر دو می‌توانند به‌طور منفی بر روند رشد قد تأثیر بگذارند.',
+      '🚴 دوچرخه‌سواری و شنا ورزش‌های بدون ضربه هستند، اما ورزش‌های با تحمل وزن (مثل بسکتبال) برای استخوان‌سازی بهترند.',
+      '🚭 قرار گرفتن در معرض دود سیگار (حتی دست دوم) به‌شدت با کاهش رشد قد در کودکان مرتبط است.',
+      '💊 مصرف خودسرانه مکمل‌های هورمونی بدون تجویز پزشک، می‌تواند صفحات رشد را زودتر از موعد ببندد.',
+      '🌟 هر بدن منحصر به فرد است؛ استعدادیابی زودهنگام یعنی کشف پتانسیل واقعی شما در بهترین زمان ممکن.'
+    ];
+    function getRandomMotivation() { return motivationMessages[Math.floor(Math.random() * motivationMessages.length)]; }
+
+    function getCurrentJalaliYear() {
+      var now = new Date();
+      var gYear = now.getFullYear();
+      var gMonth = now.getMonth() + 1;
+      var gDay = now.getDate();
+      return (gMonth > 3 || (gMonth === 3 && gDay >= 21)) ? gYear - 621 : gYear - 622;
+    }
+    function isLeapJalaliYear(jy) {
+      var mod = jy % 33;
+      return [1, 5, 9, 13, 17, 22, 26, 30].indexOf(mod) !== -1;
+    }
+    function getMaxDayForMonth(jy, jm) {
+      if (jm >= 1 && jm <= 6) return 31;
+      if (jm >= 7 && jm <= 11) return 30;
+      if (jm === 12) return isLeapJalaliYear(jy) ? 30 : 29;
+      return 31;
+    }
+    function populateBirthYearList(listId) {
+      var list = document.getElementById(listId);
+      if (!list) return;
+      list.innerHTML = '';
+      var currentYear = getCurrentJalaliYear();
+      var maxYear = currentYear - 5;
+      var minYear = currentYear - 19;
+      for (var y = maxYear; y >= minYear; y--) {
+        var opt = document.createElement('option');
+        opt.value = y;
+        list.appendChild(opt);
+      }
+    }
+    function populateBirthDayList(listId, year, month) {
+      var list = document.getElementById(listId);
+      if (!list) return;
+      list.innerHTML = '';
+      if (!month || month < 1 || month > 12) {
+        for (var d = 1; d <= 31; d++) {
+          var opt = document.createElement('option');
+          opt.value = d;
+          list.appendChild(opt);
+        }
+        return;
+      }
+      var maxDay = getMaxDayForMonth(year || getCurrentJalaliYear(), month);
+      for (var d2 = 1; d2 <= maxDay; d2++) {
+        var opt2 = document.createElement('option');
+        opt2.value = d2;
+        list.appendChild(opt2);
+      }
+    }
+    function isValidJalaliDate(y, m, d) {
+      if (!y || !m || !d) return false;
+      if (y < 1380 || y > 1420) return false;
+      if (m < 1 || m > 12) return false;
+      if (d < 1 || d > 31) return false;
+      if (m >= 7 && m <= 11 && d > 30) return false;
+      if (m === 12 && d > (isLeapJalaliYear(y) ? 30 : 29)) return false;
+      return true;
+    }
+    function jalaliToGregorian(jy, jm, jd) {
+      jy = parseInt(jy) - 979; jm = parseInt(jm); jd = parseInt(jd);
+      var j_day_no = 365 * jy + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) + 78 + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+      var gy = 1600 + 400 * Math.floor(j_day_no / 146097);
+      var days = j_day_no % 146097; var leap = true;
+      if (days >= 36525) { days--; gy += 100 * Math.floor(days / 36524); days %= 36524; if (days >= 365) days++; else leap = false; }
+      gy += 4 * Math.floor(days / 1461); days %= 1461;
+      if (days >= 366) { leap = false; days--; gy += Math.floor(days / 365); days %= 365; }
+      var gd_m = [31, 28 + (leap ? 1 : 0), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      var gm = 0; for (; gm < 12 && days >= gd_m[gm]; gm++) days -= gd_m[gm];
+      return { gy: gy, gm: gm + 1, gd: days + 1 };
+    }
+    function calculateDecimalAge(jy, jm, jd) {
+      var g = jalaliToGregorian(jy, jm, jd);
+      var birth = new Date(g.gy, g.gm - 1, g.gd);
+      var today = new Date();
+      var age = today.getFullYear() - birth.getFullYear();
+      var mDiff = today.getMonth() - birth.getMonth();
+      if (mDiff < 0 || (mDiff === 0 && today.getDate() < birth.getDate())) age--;
+      var lastBday = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
+      if (today < lastBday) lastBday.setFullYear(today.getFullYear() - 1);
+      var nextBday = new Date(lastBday); nextBday.setFullYear(lastBday.getFullYear() + 1);
+      var daysPassed = (today - lastBday) / 86400000;
+      var daysYear = (nextBday - lastBday) / 86400000;
+      return age + (daysPassed / daysYear);
+    }
+
+    function isValidName(name) {
+      if (!name || name.length < 2) return false;
+      var regex = /^[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFFa-zA-Z\s\-]{2,50}$/;
+      return regex.test(name);
+    }
+    function isValidIranianMobile(phone) {
+      if (!phone) return false;
+      phone = phone.replace(/\s+/g, '');
+      if (phone.startsWith('+98')) phone = '0' + phone.substring(3);
+      else if (phone.startsWith('0098')) phone = '0' + phone.substring(4);
+      return /^09\d{9}$/.test(phone);
+    }
+    function normalizePhone(phone) {
+      phone = phone.replace(/\s+/g, '');
+      if (phone.startsWith('+98')) phone = '0' + phone.substring(3);
+      else if (phone.startsWith('0098')) phone = '0' + phone.substring(4);
+      return phone;
+    }
+
+    function saveToSheet(type, data) {
+      if (!GOOGLE_SHEET_URL) { console.log('شبیه‌سازی:', type, data); return; }
+      var payload = new URLSearchParams(Object.assign({ type: type, secret: SECRET }, data));
+      fetch(GOOGLE_SHEET_URL, { method: 'POST', body: payload }).catch(function(e) { console.error(e); });
+    }
+
+    // ===== Initialization =====
+    populateAgeSelect();
+    populateBirthYearList('regBirthYearList');
+    populateBirthDayList('regBirthDayList', null, null);
+    updateFloatingBackBtn();
+
+    // ثبت بازدید اولیه
+    logEvent('page_view', { page_name: 'home' });
+
+    document.getElementById('regBirthMonth').addEventListener('input', function() {
+      var y = parseInt(toEnglishDigits(document.getElementById('regBirthYear').value)) || getCurrentJalaliYear();
+      var m = parseInt(toEnglishDigits(this.value));
+      populateBirthDayList('regBirthDayList', y, m);
+    });
+    document.getElementById('regBirthYear').addEventListener('input', function() {
+      var y = parseInt(toEnglishDigits(this.value)) || getCurrentJalaliYear();
+      var m = parseInt(toEnglishDigits(document.getElementById('regBirthMonth').value));
+      populateBirthDayList('regBirthDayList', y, m);
+    });
+
+    document.querySelectorAll('.gender-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.gender-btn').forEach(function(b) {
+          b.classList.remove('active'); b.classList.remove('input-error');
+        });
+        btn.classList.add('active');
+        selectedGender = btn.getAttribute('data-value');
+      });
+    });
+
+    document.querySelectorAll('.reg-gender-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.reg-gender-btn').forEach(function(b) {
+          b.style.background = '#222'; b.style.color = '#ccc'; b.classList.remove('input-error');
+        });
+        btn.style.background = '#ff6b00'; btn.style.color = '#111';
+        regSelectedGender = btn.getAttribute('data-value');
+        regSelectedClass = null;
+        renderClassOptions();
+      });
+    });
+
+    document.getElementById('calcBtn').addEventListener('click', function() {
+      clearAllHighlights('predict');
+      var alertBox = document.getElementById('alertBox'); alertBox.innerHTML = '';
+      var name = document.getElementById('fullName').value.trim();
+      var age = parseFloat(document.getElementById('ageSelect').value);
+      var height = parseFloat(toEnglishDigits(document.getElementById('height').value));
+      var weight = parseFloat(toEnglishDigits(document.getElementById('weight').value));
+      var fatherH = parseFloat(toEnglishDigits(document.getElementById('fatherHeight').value));
+      var motherH = parseFloat(toEnglishDigits(document.getElementById('motherHeight').value));
+
+      if (!selectedGender) {
+        document.querySelectorAll('.gender-btn').forEach(function(b) { b.classList.add('input-error'); });
+        alertBox.innerHTML = '<div style="padding:12px; background:rgba(255,59,48,0.15); color:#ff6b6b; border-radius:10px; font-size:13px;">لطفاً جنسیت را انتخاب کنید.</div>'; return;
+      }
+      if (!isValidName(name)) {
+        highlightField('fullName', true);
+        alertBox.innerHTML = '<div style="padding:12px; background:rgba(255,59,48,0.15); color:#ff6b6b; border-radius:10px; font-size:13px;">نام باید حداقل ۲ حرف و فقط شامل حروف باشد.</div>'; return;
+      }
+      if (isNaN(age) || age < 4 || age > 17.5) {
+        highlightField('ageSelect', true);
+        alertBox.innerHTML = '<div style="padding:12px; background:rgba(255,59,48,0.15); color:#ff6b6b; border-radius:10px; font-size:13px;">لطفاً سن را انتخاب کنید (۴ تا ۱۷.۵ سال).</div>'; return;
+      }
+      if (isNaN(height) || height < 80 || height > 220) {
+        highlightField('height', true);
+        alertBox.innerHTML = '<div style="padding:12px; background:rgba(255,59,48,0.15); color:#ff6b6b; border-radius:10px; font-size:13px;">قد باید بین ۸۰ تا ۲۲۰ سانتی‌متر باشد.</div>'; return;
+      }
+      if (isNaN(weight) || weight < 10 || weight > 150) {
+        highlightField('weight', true);
+        alertBox.innerHTML = '<div style="padding:12px; background:rgba(255,59,48,0.15); color:#ff6b6b; border-radius:10px; font-size:13px;">وزن باید بین ۱۰ تا ۱۵۰ کیلوگرم باشد.</div>'; return;
+      }
+      if (isNaN(fatherH) || fatherH < 150 || fatherH > 210) {
+        highlightField('fatherHeight', true);
+        alertBox.innerHTML = '<div style="padding:12px; background:rgba(255,59,48,0.15); color:#ff6b6b; border-radius:10px; font-size:13px;">قد پدر باید بین ۱۵۰ تا ۲۱۰ سانتی‌متر باشد.</div>'; return;
+      }
+      if (isNaN(motherH) || motherH < 140 || motherH > 190) {
+        highlightField('motherHeight', true);
+        alertBox.innerHTML = '<div style="padding:12px; background:rgba(255,59,48,0.15); color:#ff6b6b; border-radius:10px; font-size:13px;">قد مادر باید بین ۱۴۰ تا ۱۹۰ سانتی‌متر باشد.</div>'; return;
+      }
+      var school = document.getElementById('school').value.trim();
+      if (school && school.length < 2) {
+        highlightField('school', true);
+        alertBox.innerHTML = '<div style="padding:12px; background:rgba(255,59,48,0.15); color:#ff6b6b; border-radius:10px; font-size:13px;">نام مدرسه باید حداقل ۲ حرف باشد.</div>'; return;
+      }
+      var phone = normalizePhone(toEnglishDigits(document.getElementById('phone').value.trim()));
+      if (phone && !isValidIranianMobile(phone)) {
+        highlightField('phone', true);
+        alertBox.innerHTML = '<div style="padding:12px; background:rgba(255,59,48,0.15); color:#ff6b6b; border-radius:10px; font-size:13px;">شماره تماس باید با ۰۹ شروع شده و ۱۱ رقم باشد.</div>'; return;
+      }
+
+      var result = predictAdultHeight(selectedGender, age, height, weight, fatherH, motherH);
+      if (result.error) {
+        alertBox.innerHTML = '<div style="padding:12px; background:rgba(255,59,48,0.15); color:#ff6b6b; border-radius:10px; font-size:13px;">' + result.error + '</div>'; return;
+      }
+
+      saveToSheet('prediction', {
+        fullName: name, gender: selectedGender, age: age,
+        height: height, weight: weight, fatherHeight: fatherH, motherHeight: motherH,
+        school: school, phone: phone, predictedCm: result.predicted,
+        telegramId: telegramId, telegramUsername: telegramUsername, telegramFirstName: telegramFirstName
+      });
+
+      logEvent('prediction_calculated', {
+        predictedCm: result.predicted,
+        gender: selectedGender,
+        age: age
+      });
+
+      var low = (parseFloat(result.predicted) - result.errorMargin).toFixed(1);
+      var high = (parseFloat(result.predicted) + result.errorMargin).toFixed(1);
+      document.getElementById('modalPredValue').textContent = result.predicted;
+      document.getElementById('modalRangeText').textContent = 'بازه اطمینان: ' + low + ' تا ' + high + ' سانتی‌متر (±' + result.errorMargin + ')';
+
+      document.getElementById('pahBarFill').style.width = result.pahPercent + '%';
+      document.getElementById('pahPercentLabel').textContent = result.pahPercent + '٪';
+
+      var percentile = calculatePercentile(parseFloat(result.predicted), selectedGender);
+      document.getElementById('percentileMarker').style.right = percentile + '%';
+      var positionText = percentile < 25 ? 'کوتاه‌تر از میانگین' : (percentile < 75 ? 'نزدیک به میانگین' : 'بلندتر از میانگین');
+      document.getElementById('percentileText').innerHTML = 'قد پیش‌بینی‌شده شما از حدود <strong style="color:#ff8c00;">' + percentile + '٪</strong> افراد هم‌جنس شما بلندتر است. <span style="color:#aaa;">(' + positionText + ')</span>';
+
+      var golden = getGoldenWindowInfo(selectedGender, age);
+      var goldenBox = document.getElementById('goldenWindow');
+      var goldenTitle = document.getElementById('goldenWindowTitle');
+      var goldenText = document.getElementById('goldenWindowText');
+      goldenBox.style.display = 'block';
+      goldenBox.className = 'golden-window ' + (golden.open ? 'open' : 'closed');
+      goldenTitle.textContent = golden.title;
+      goldenText.innerHTML = golden.text;
+
+      var encourageBelow = document.getElementById('encourageBelow');
+      var encourageAbove = document.getElementById('encourageAbove');
+      var optimizedSection = document.getElementById('optimizedSection');
+
+      if (percentile < 50) {
+        encourageBelow.style.display = 'block';
+        encourageAbove.style.display = 'none';
+        optimizedSection.style.display = 'block';
+      } else {
+        encourageBelow.style.display = 'none';
+        encourageAbove.style.display = 'block';
+        optimizedSection.style.display = 'none';
+      }
+
+      document.getElementById('modalMotivation').textContent = getRandomMotivation();
+
+      window._currentPredictData = {
+        fullName: name, gender: selectedGender, age: age,
+        height: height, weight: weight, fatherHeight: fatherH, motherHeight: motherH,
+        school: school, phone: phone
+      };
+
+      document.getElementById('resultModal').classList.add('show');
+    });
+
+    document.getElementById('modalCloseBtn').addEventListener('click', function() {
+      document.getElementById('resultModal').classList.remove('show');
+      document.getElementById('fullName').value = '';
+      document.getElementById('ageSelect').value = '';
+      document.getElementById('height').value = '';
+      document.getElementById('weight').value = '';
+      document.getElementById('fatherHeight').value = '';
+      document.getElementById('motherHeight').value = '';
+      document.getElementById('school').value = '';
+      document.getElementById('phone').value = '';
+      document.querySelectorAll('.gender-btn').forEach(function(b) { b.classList.remove('active'); });
+      selectedGender = null;
+      document.getElementById('alertBox').innerHTML = '';
+      window._currentPredictData = null;
+    });
+
+    document.getElementById('modalRegisterBtn').addEventListener('click', function() {
+      document.getElementById('resultModal').classList.remove('show');
+      showPage('register');
+      var d = window._currentPredictData;
+      if (d) {
+        document.getElementById('regFullName').value = d.fullName || '';
+        document.getElementById('regPhone').value = d.phone || '';
+        document.getElementById('regSchool').value = d.school || '';
+        regSelectedGender = d.gender;
+        document.querySelectorAll('.reg-gender-btn').forEach(function(b) {
+          b.style.background = '#222'; b.style.color = '#ccc';
+          if (b.getAttribute('data-value') === d.gender) { b.style.background = '#ff6b00'; b.style.color = '#111'; }
+        });
+        renderClassOptions();
+      }
+    });
+
+    function renderClassOptions() {
+      var container = document.getElementById('classList');
+      if (!container) return;
+      container.innerHTML = '';
+      if (!regSelectedGender) {
+        container.innerHTML = '<p style="color:#888; font-size:13px; text-align:center;">لطفاً ابتدا جنسیت را انتخاب کنید.</p>';
+        return;
+      }
+      var availableClasses = regSelectedGender === 'female' ? ['class1'] : ['class2', 'class3'];
+      availableClasses.forEach(function(key) {
+        var remaining = globalCapacity[key] || 0;
+        var isDisabled = remaining <= 0;
+        var div = document.createElement('div');
+        div.className = 'class-option' + (isDisabled ? ' disabled' : '') + (regSelectedClass === key ? ' selected' : '');
+        div.setAttribute('data-class', key);
+        if (!isDisabled) {
+          div.addEventListener('click', function() { selectClass(key); });
+        }
+        var capClass = 'class-capacity' + (remaining <= 5 && remaining > 0 ? ' warn' : '');
+        var capText = remaining <= 0 ? 'تکمیل' : remaining + ' نفر';
+        var label = getClassLabel(key);
+        div.innerHTML = '<div style="flex:1;"><div>' + label + '</div><div class="class-desc">ظرفیت باقی‌مانده: <span class="' + capClass + '">' + capText + '</span></div></div>';
+        container.appendChild(div);
+      });
+    }
+
+    function getClassLabel(key) {
+      var map = {
+        class1: 'کلاس اول (دختران) - شنبه و دوشنبه ۱۷:۳۰ تا ۱۹:۰۰',
+        class2: 'کلاس دوم (پسران) - شنبه ۱۹:۰۰ تا ۲۰:۳۰ و چهارشنبه ۱۷:۳۰ تا ۱۹:۰۰',
+        class3: 'کلاس سوم (پسران) - یکشنبه و سه‌شنبه ۱۹:۰۰ تا ۲۰:۳۰'
+      };
+      return map[key] || '';
+    }
+
+    function selectClass(key) {
+      regSelectedClass = key;
+      document.querySelectorAll('#classList .class-option').forEach(function(el) {
+        el.classList.remove('selected');
+        if (el.getAttribute('data-class') === key) el.classList.add('selected');
+      });
+    }
+
+    document.getElementById('regSubmitBtn').addEventListener('click', function() {
+      clearAllHighlights('register');
+      var name = document.getElementById('regFullName').value.trim();
+      var phone = normalizePhone(toEnglishDigits(document.getElementById('regPhone').value.trim()));
+      var y = parseInt(toEnglishDigits(document.getElementById('regBirthYear').value));
+      var m = parseInt(toEnglishDigits(document.getElementById('regBirthMonth').value));
+      var d = parseInt(toEnglishDigits(document.getElementById('regBirthDay').value));
+      var school = document.getElementById('regSchool').value.trim();
+
+      if (!regSelectedGender) {
+        document.querySelectorAll('.reg-gender-btn').forEach(function(b) { b.classList.add('input-error'); });
+        showRegError('لطفاً جنسیت را انتخاب کنید.');
+        return;
+      }
+      if (!isValidName(name)) {
+        highlightField('regFullName', true);
+        showRegError('نام باید حداقل ۲ حرف و فقط شامل حروف باشد.');
+        return;
+      }
+      if (!isValidIranianMobile(phone)) {
+        highlightField('regPhone', true);
+        showRegError('شماره تماس باید با ۰۹ شروع شده و ۱۱ رقم باشد.');
+        return;
+      }
+      if (!isValidJalaliDate(y, m, d)) {
+        highlightField('regBirthYear', true);
+        highlightField('regBirthMonth', true);
+        highlightField('regBirthDay', true);
+        showRegError('تاریخ تولد وارد شده معتبر نیست.');
+        return;
+      }
+      var age = calculateDecimalAge(y, m, d);
+      if (age < 4 || age > 17.5) {
+        highlightField('regBirthYear', true);
+        highlightField('regBirthMonth', true);
+        highlightField('regBirthDay', true);
+        showRegError('سن باید بین ۴ تا ۱۷.۵ سال باشد. سن محاسبه‌شده: ' + age.toFixed(1) + ' سال');
+        return;
+      }
+      if (school && school.length < 2) {
+        highlightField('regSchool', true);
+        showRegError('نام مدرسه باید حداقل ۲ حرف باشد.');
+        return;
+      }
+      if (!regSelectedClass) {
+        showRegError('لطفاً یک کلاس انتخاب کنید.');
+        return;
+      }
+
+      logEvent('form_submit_attempt', { regClass: regSelectedClass });
+
+      fetch(GOOGLE_SHEET_URL + '?action=check_phone&phone=' + phone)
+        .then(function(res) { return res.json(); })
+        .then(function(checkData) {
+          if (checkData.exists) {
+            document.getElementById('duplicatePhoneMessage').innerHTML =
+              'با این شماره قبلاً یک نفر با نام <strong style="color:#ff8c00;">' + checkData.firstName + ' ' + checkData.familyInitials + '</strong> ثبت‌نام کرده است.<br><br>آیا مایلید فرد دیگری با همین شماره تلفن ثبت‌نام شود؟';
+            window._pendingDuplicateData = { name: name, phone: phone, y: y, m: m, d: d, school: school };
+            document.getElementById('duplicatePhoneModal').classList.add('show');
+            return;
+          }
+          doSaveRegistration(name, phone, y, m, d, school);
+        })
+        .catch(function(err) {
+          console.error('خطا در بررسی تکراری:', err);
+          doSaveRegistration(name, phone, y, m, d, school);
+        });
+    });
+
+    document.getElementById('duplicatePhoneYesBtn').addEventListener('click', function() {
+      document.getElementById('duplicatePhoneModal').classList.remove('show');
+      document.getElementById('regFullName').value = '';
+      document.getElementById('regBirthYear').value = '';
+      document.getElementById('regBirthMonth').value = '';
+      document.getElementById('regBirthDay').value = '';
+      document.getElementById('regSchool').value = '';
+      document.querySelectorAll('.reg-gender-btn').forEach(function(b) { b.style.background = '#222'; b.style.color = '#ccc'; });
+      regSelectedGender = null;
+      regSelectedClass = null;
+      document.getElementById('classList').innerHTML = '<p style="color:#888; font-size:13px; text-align:center;">لطفاً ابتدا جنسیت را انتخاب کنید.</p>';
+      window._pendingDuplicateData = null;
+      showRegError('لطفاً اطلاعات فرد جدید را با همین شماره تلفن وارد کنید.');
+    });
+
+    document.getElementById('duplicatePhoneNoBtn').addEventListener('click', function() {
+      document.getElementById('duplicatePhoneModal').classList.remove('show');
+      window._pendingDuplicateData = null;
+    });
+
+    function doSaveRegistration(name, phone, y, m, d, school) {
+      var payload = new URLSearchParams({
+        type: 'registration',
+        secret: SECRET,
+        fullName: name,
+        phone: phone,
+        gender: regSelectedGender,
+        birthYear: y,
+        birthMonth: m,
+        birthDay: d,
+        school: school,
+        classKey: regSelectedClass,
+        telegramId: telegramId,
+        telegramUsername: telegramUsername,
+        telegramFirstName: telegramFirstName
+      });
+
+      fetch(GOOGLE_SHEET_URL, { method: 'POST', body: payload })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.status === 'success') {
+            var safeName = name.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            document.getElementById('regSuccessDetails').innerHTML =
+              '<strong>نام:</strong> ' + safeName + '<br>' +
+              '<strong>کلاس:</strong> ' + getClassLabel(regSelectedClass) + '<br>' +
+              '<strong>مکان:</strong> سالن مطهری، چهارراه فرهنگ<br>' +
+              '<strong>وضعیت:</strong> ثبت‌نام شما ثبت شد.';
+            document.getElementById('regSuccessModal').classList.add('show');
+
+            logEvent('registration_success', { regClass: regSelectedClass });
+
+            document.getElementById('regFullName').value = '';
+            document.getElementById('regPhone').value = '';
+            document.getElementById('regBirthYear').value = '';
+            document.getElementById('regBirthMonth').value = '';
+            document.getElementById('regBirthDay').value = '';
+            document.getElementById('regSchool').value = '';
+            document.querySelectorAll('.reg-gender-btn').forEach(function(b) { b.style.background = '#222'; b.style.color = '#ccc'; });
+            document.querySelectorAll('#classList .class-option').forEach(function(el) { el.classList.remove('selected'); });
+            regSelectedGender = null;
+            regSelectedClass = null;
+            document.getElementById('classList').innerHTML = '<p style="color:#888; font-size:13px; text-align:center;">لطفاً ابتدا جنسیت را انتخاب کنید.</p>';
+          } else {
+            showRegError('خطا از سمت سرور: ' + (data.message || 'ثبت‌نام انجام نشد. لطفاً دوباره تلاش کنید.'));
+          }
+        })
+        .catch(function(err) {
+          console.error('خطای شبکه:', err);
+          showRegError('خطا در ارتباط با سرور. لطفاً اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.<br><br><span style="color:#888; font-size:11px;">(' + err + ')</span>');
+        });
+    }
+
+    document.getElementById('regErrorCloseBtn').addEventListener('click', function() {
+      document.getElementById('regErrorModal').classList.remove('show');
+    });
+
+    document.getElementById('regSuccessCloseBtn').addEventListener('click', function() {
+      document.getElementById('regSuccessModal').classList.remove('show');
+    });
+
+    document.getElementById('showAboutBtn').addEventListener('click', function() {
+      document.getElementById('regSuccessModal').classList.remove('show');
+      showPage('about');
+    });
+  </script>
+</body>
+</html>
